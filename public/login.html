@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - Smart Showroom Hub</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <header class="header">
+    <div class="container header-container">
+      <a href="/" class="logo"><i class="fas fa-car"></i> Smart<span>Showroom</span>Hub</a>
+      <div class="nav-auth">
+        <div id="nav-auth" class="nav-auth">
+          <a href="/register.html" class="btn btn-outline btn-sm">Register</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="auth-container">
+    <div class="auth-card">
+      <h2 class="text-center mb-6">Welcome Back</h2>
+      <form id="login-form">
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input type="email" name="email" class="form-control" required autofocus>
+        </div>
+        <div class="form-group mb-6">
+          <label class="form-label">Password</label>
+          <input type="password" name="password" class="form-control" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+      </form>
+      <p class="text-center mt-6 text-muted">
+        Don't have an account? <a href="/register.html" class="text-primary">Sign up</a>
+      </p>
+    </div>
+  </main>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/auth-nav.js"></script>
+  <script>
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = e.target.querySelector('button');
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Signing in...';
+      btn.disabled = true;
+
+      const fd = new FormData(e.target);
+      const data = Object.fromEntries(fd.entries());
+      
+      try {
+        const res = await api.post('/auth/login', data);
+        localStorage.setItem('token', res.data.token);
+        localStorage.setItem('user', JSON.stringify(res.data.user));
+        auth.user = res.data.user;
+        auth.updateNavbar();
+        ui.showToast('Login successful!');
+        setTimeout(() => {
+          if (res.data.user.role === 'owner') window.location.href = '/dashboard.html';
+          else if (res.data.user.role === 'admin') window.location.href = '/admin.html';
+          else window.location.href = '/';
+        }, 1000);
+      } catch (e) {
+        btn.innerHTML = 'Sign In';
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

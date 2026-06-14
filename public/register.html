@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register - Smart Showroom Hub</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <header class="header">
+    <div class="container header-container">
+      <a href="/" class="logo"><i class="fas fa-car"></i> Smart<span>Showroom</span>Hub</a>
+      <div class="nav-auth">
+        <div id="nav-auth" class="nav-auth">
+          <a href="/login.html" class="btn btn-outline btn-sm">Login</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="auth-container" style="align-items: flex-start; padding-top: 60px;">
+    <div class="auth-card" style="max-width: 600px;">
+      <h2 class="text-center mb-6">Create an Account</h2>
+      
+      <div class="auth-tabs">
+        <div class="auth-tab active" onclick="switchTab('customer', event)">Customer</div>
+        <div class="auth-tab" onclick="switchTab('owner', event)">Showroom Owner</div>
+      </div>
+
+      <form id="customer-form" class="auth-form active">
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input type="text" name="name" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input type="email" name="email" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone Number (Optional)</label>
+          <input type="text" name="phone" class="form-control">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" name="password" class="form-control" minlength="6" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Register as Customer</button>
+      </form>
+
+      <form id="owner-form" class="auth-form">
+        <div class="grid grid-cols-2 gap-4">
+          <div class="form-group">
+            <label class="form-label">Your Name</label>
+            <input type="text" name="name" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Showroom Name</label>
+            <input type="text" name="showroom_name" class="form-control" required>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <input type="email" name="email" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">City</label>
+            <input type="text" name="city" class="form-control" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Business Address</label>
+          <input type="text" name="address" class="form-control">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone Number</label>
+          <input type="text" name="phone" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" name="password" class="form-control" minlength="6" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Register Showroom</button>
+      </form>
+
+      <p class="text-center mt-6 text-muted">
+        Already have an account? <a href="/login.html" class="text-primary">Sign in</a>
+      </p>
+    </div>
+  </main>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/auth-nav.js"></script>
+  <script>
+    function switchTab(type, event) {
+      document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+      
+      event.currentTarget.classList.add('active');
+      document.getElementById(`${type}-form`).classList.add('active');
+    }
+
+    document.getElementById('customer-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = e.target.querySelector('button');
+      btn.disabled = true;
+      try {
+        const data = Object.fromEntries(new FormData(e.target));
+        const res = await api.post('/auth/register', data);
+        localStorage.setItem('token', res.data.token);
+        localStorage.setItem('user', JSON.stringify(res.data.user));
+        auth.user = res.data.user;
+        auth.updateNavbar();
+        ui.showToast('Registration successful!');
+        setTimeout(() => window.location.href = '/', 1000);
+      } catch (e) { btn.disabled = false; }
+    });
+
+    document.getElementById('owner-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = e.target.querySelector('button');
+      btn.disabled = true;
+      try {
+        const data = Object.fromEntries(new FormData(e.target));
+        const res = await api.post('/auth/register-owner', data);
+        localStorage.setItem('token', res.data.token);
+        localStorage.setItem('user', JSON.stringify(res.data.user));
+        auth.user = res.data.user;
+        auth.updateNavbar();
+        ui.showToast('Showroom registered successfully!');
+        setTimeout(() => window.location.href = '/dashboard.html', 1000);
+      } catch (e) { btn.disabled = false; }
+    });
+  </script>
+</body>
+</html>

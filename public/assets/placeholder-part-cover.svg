@@ -1,0 +1,7 @@
+<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <rect width="200" height="200" fill="#1a1a2e"/>
+  <path d="M 50 80 L 100 40 L 150 80 L 150 140 Q 150 160 100 160 Q 50 160 50 140 Z" fill="#2c3e50" stroke="#555" stroke-width="2"/>
+  <line x1="60" y1="100" x2="140" y2="100" stroke="#555" stroke-width="1" opacity="0.5"/>
+  <line x1="60" y1="120" x2="140" y2="120" stroke="#555" stroke-width="1" opacity="0.5"/>
+  <text x="100" y="170" font-family="Arial" font-size="13" fill="#87CEEB" text-anchor="middle" font-weight="bold">CAR COVER</text>
+</svg>

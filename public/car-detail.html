@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Car Detail - Smart Showroom Hub</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    .gallery-main { width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: var(--radius); margin-bottom: 16px; border: 1px solid var(--border); }
+    .gallery-thumbs { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px; }
+    .thumb { width: 100px; height: 75px; object-fit: cover; border-radius: 8px; cursor: pointer; border: 2px solid transparent; transition: var(--transition); }
+    .thumb.active { border-color: var(--primary); }
+    .specs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 32px; }
+    .spec-item { display: flex; justify-content: space-between; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    .spec-label { color: var(--text-muted); }
+    .features-list { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+    .feature { display: flex; align-items: center; gap: 8px; color: var(--text-muted); }
+    .feature.active { color: var(--text); }
+    .feature.active i { color: var(--success); }
+    @media (max-width: 768px) {
+      .specs-grid { grid-template-columns: 1fr; }
+      .features-list { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-container">
+      <a href="/" class="logo"><i class="fas fa-car"></i> Smart<span>Showroom</span>Hub</a>
+      <nav class="nav-links" id="nav-links">
+        <a href="/cars.html" class="active">Browse Cars</a>
+        <a href="/parts.html">Parts</a>
+        <a href="/compare.html">Compare</a>
+      </nav>
+      <div class="nav-auth">
+        <a href="https://wa.me/923001234567" target="_blank" rel="noopener noreferrer" class="whatsapp-icon"><i class="fab fa-whatsapp"></i></a>
+        <a href="https://www.instagram.com/smart_showroom_hub?igsh=MWEyMndmeXk3aWoxaw==" target="_blank" rel="noopener noreferrer" class="instagram-icon"><i class="fab fa-instagram"></i></a>
+        <div id="nav-auth" class="nav-auth"></div>
+        <button id="mobile-menu-btn" class="mobile-menu-btn"><i class="fas fa-bars"></i></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container py-16" id="detail-content">
+    <div class="text-center"><i class="fas fa-spinner fa-spin fa-3x mb-4"></i><p>Loading details...</p></div>
+  </main>
+
+  <!-- Modals -->
+  <div id="testdrive-modal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 style="margin:0;">Book Test Drive</h3>
+        <i class="fas fa-times modal-close" onclick="closeModal('testdrive-modal')"></i>
+      </div>
+      <div class="modal-body">
+        <form id="testdrive-form">
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <input type="text" name="name" class="form-control" required>
+          </div>
+          <div class="grid grid-cols-2 gap-4 mb-4">
+            <div>
+              <label class="form-label">Phone</label>
+              <input type="text" name="phone" class="form-control" required>
+            </div>
+            <div>
+              <label class="form-label">Email</label>
+              <input type="email" name="email" class="form-control" required>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-4 mb-4">
+            <div>
+              <label class="form-label">Preferred Date</label>
+              <input type="date" name="preferred_date" class="form-control" required>
+            </div>
+            <div>
+              <label class="form-label">Preferred Time</label>
+              <input type="time" name="preferred_time" class="form-control" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Additional Notes</label>
+            <textarea name="notes" class="form-control" rows="3"></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Submit Request</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container text-center text-muted">
+      <p>&copy; 2026 Smart Showroom Hub. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/auth-nav.js"></script>
+  <script>
+    let currentCar = null;
+
+    function openModal(id) { document.getElementById(id).classList.add('active'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+    async function toggleWishlist() {
+      if (!auth.user) return window.location.href = '/login.html';
+      try {
+        const res = await api.post('/wishlist', { item_type: 'car', item_id: currentCar.id });
+        const btn = document.getElementById('wishlist-btn');
+        if (res.data.added) {
+          btn.innerHTML = '<i class="fas fa-heart text-primary"></i> Saved';
+          ui.showToast('Added to wishlist');
+        } else {
+          btn.innerHTML = '<i class="far fa-heart"></i> Save';
+          ui.showToast('Removed from wishlist');
+        }
+      } catch (e) {}
+    }
+
+    async function recordWhatsAppLead() {
+      try {
+        await api.post('/leads', {
+          showroom_uuid: currentCar.showroom_uuid,
+          car_uuid: currentCar.uuid,
+          name: auth.user ? auth.user.name : 'Guest User',
+          phone: auth.user ? auth.user.phone : 'Not provided',
+          source: 'whatsapp'
+        });
+      } catch (e) {}
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const params = new URLSearchParams(window.location.search);
+      const uuid = params.get('uuid');
+      if (!uuid) return document.getElementById('detail-content').innerHTML = '<h2 class="text-danger">Car not found</h2>';
+
+      try {
+        const res = await api.get(`/cars/${uuid}`);
+        currentCar = res.data;
+        const c = currentCar;
+
+        // Log view
+        api.post(`/cars/${uuid}/view`).catch(()=>{});
+
+        let waMessage = encodeURIComponent(`Hello, I am interested in this vehicle: ${c.title} - PKR ${ui.formatNumber(c.price)}`);
+        const waNumber = (c.showroom_whatsapp || '').replace(/[^0-9]/g, '');
+        let waUrl = waNumber ? `https://wa.me/${waNumber}?text=${waMessage}` : '#';
+
+        const images = c.images && c.images.length > 0 ? c.images : [{ image_path: '/assets/placeholder-car.svg' }];
+
+        let html = `
+          <div class="grid grid-cols-3">
+            <div style="grid-column: span 2;">
+              <img src="${images[0].image_path}" id="main-img" class="gallery-main" onerror="this.src='/assets/placeholder-car.svg'">
+              <div class="gallery-thumbs">
+                ${images.map((img, i) => `<img src="${img.image_path}" class="thumb ${i===0?'active':''}" onclick="document.getElementById('main-img').src=this.src; document.querySelectorAll('.thumb').forEach(t=>t.classList.remove('active')); this.classList.add('active');" onerror="this.src='/assets/placeholder-car.svg'">`).join('')}
+              </div>
+
+              <div class="card mt-8" style="padding:32px;">
+                <h3 class="mb-4">Specifications</h3>
+                <div class="specs-grid">
+                  <div class="spec-item"><span class="spec-label">Make</span><span>${c.brand}</span></div>
+                  <div class="spec-item"><span class="spec-label">Model</span><span>${c.model}</span></div>
+                  <div class="spec-item"><span class="spec-label">Year</span><span>${c.year}</span></div>
+                  <div class="spec-item"><span class="spec-label">Mileage</span><span>${ui.formatNumber(c.mileage)} km</span></div>
+                  <div class="spec-item"><span class="spec-label">Engine</span><span>${c.engine_capacity} cc</span></div>
+                  <div class="spec-item"><span class="spec-label">Transmission</span><span>${c.transmission}</span></div>
+                  <div class="spec-item"><span class="spec-label">Fuel Type</span><span>${c.fuel_type}</span></div>
+                  <div class="spec-item"><span class="spec-label">Body Type</span><span>${c.body_type}</span></div>
+                  <div class="spec-item"><span class="spec-label">Condition</span><span>${c.condition}</span></div>
+                  <div class="spec-item"><span class="spec-label">City</span><span>${c.registration_city || 'N/A'}</span></div>
+                </div>
+
+                <h3 class="mb-4 mt-8">Features</h3>
+                <div class="features-list">
+                  <div class="feature ${c.has_abs ? 'active' : ''}"><i class="fas ${c.has_abs ? 'fa-check' : 'fa-times'}"></i> ABS</div>
+                  <div class="feature ${c.has_sunroof ? 'active' : ''}"><i class="fas ${c.has_sunroof ? 'fa-check' : 'fa-times'}"></i> Sunroof</div>
+                  <div class="feature ${c.has_cruise_control ? 'active' : ''}"><i class="fas ${c.has_cruise_control ? 'fa-check' : 'fa-times'}"></i> Cruise Control</div>
+                  <div class="feature ${c.has_navigation ? 'active' : ''}"><i class="fas ${c.has_navigation ? 'fa-check' : 'fa-times'}"></i> Navigation</div>
+                  <div class="feature ${c.has_climate_control ? 'active' : ''}"><i class="fas ${c.has_climate_control ? 'fa-check' : 'fa-times'}"></i> Climate Control</div>
+                  <div class="feature ${c.has_alloy_wheels ? 'active' : ''}"><i class="fas ${c.has_alloy_wheels ? 'fa-check' : 'fa-times'}"></i> Alloy Wheels</div>
+                  <div class="feature ${c.has_bluetooth ? 'active' : ''}"><i class="fas ${c.has_bluetooth ? 'fa-check' : 'fa-times'}"></i> Bluetooth</div>
+                  <div class="feature ${c.has_reverse_camera ? 'active' : ''}"><i class="fas ${c.has_reverse_camera ? 'fa-check' : 'fa-times'}"></i> Reverse Camera</div>
+                  <div class="feature ${c.has_parking_sensors ? 'active' : ''}"><i class="fas ${c.has_parking_sensors ? 'fa-check' : 'fa-times'}"></i> Parking Sensors</div>
+                </div>
+
+                ${c.description ? `<h3 class="mb-4 mt-8">Description</h3><p>${c.description}</p>` : ''}
+              </div>
+            </div>
+
+            <div>
+              <div class="card" style="padding:24px; position:sticky; top:100px;">
+                <h1 style="font-size:2rem; margin-bottom:8px;">${c.title}</h1>
+                <div style="font-size:2rem; font-weight:700; color:var(--primary); margin-bottom:24px;">${ui.formatPrice(c.price)}</div>
+                
+                <div class="flex gap-2 mb-6">
+                  <button onclick="openModal('testdrive-modal')" class="btn btn-primary" style="flex:1;">Book Test Drive</button>
+                  <button id="wishlist-btn" onclick="toggleWishlist()" class="btn btn-outline">
+                    ${c.inWishlist ? '<i class="fas fa-heart text-primary"></i> Saved' : '<i class="far fa-heart"></i> Save'}
+                  </button>
+                </div>
+
+                <div style="border-top: 1px solid var(--border); padding-top:24px;">
+                  <p class="text-muted mb-2">Seller Information</p>
+                  <h3 style="display:flex; align-items:center; gap:8px;">
+                    ${c.showroom_name}
+                    ${c.showroom_verified ? '<span class="badge badge-verified" style="font-size:0.6rem;"><i class="fas fa-check"></i></span>' : ''}
+                  </h3>
+                  <p class="text-muted"><i class="fas fa-map-marker-alt"></i> ${c.showroom_city || 'City not provided'}</p>
+                  
+                    <div class="mt-4" style="display:flex; flex-direction:column; gap:12px;">
+                      ${c.showroom_phone ? `<a href="tel:${c.showroom_phone}" class="btn btn-outline btn-block"><i class="fas fa-phone"></i> ${c.showroom_phone}</a>` : ''}
+                      ${waNumber ? `<a href="${waUrl}" target="_blank" onclick="recordWhatsAppLead()" class="btn btn-block" style="background:#25D366; color:#fff;"><i class="fab fa-whatsapp"></i> WhatsApp</a>` : ''}
+                      <a href="https://www.instagram.com/smart_showroom_hub?igsh=MWEyMndmeXk3aWoxaw==" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-block"><i class="fab fa-instagram"></i> Instagram</a>
+                    </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+        document.getElementById('detail-content').innerHTML = html;
+
+        // Setup test drive form
+        document.getElementById('testdrive-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          if (!auth.user) {
+            ui.showToast('Please login to book a test drive', 'error');
+            setTimeout(() => window.location.href = '/login.html', 2000);
+            return;
+          }
+          const fd = new FormData(e.target);
+          try {
+            await api.post('/testdrive', {
+              car_uuid: currentCar.uuid,
+              name: fd.get('name'), phone: fd.get('phone'), email: fd.get('email'),
+              preferred_date: fd.get('preferred_date'), preferred_time: fd.get('preferred_time'), notes: fd.get('notes')
+            });
+            ui.showToast('Test drive request sent successfully!');
+            closeModal('testdrive-modal');
+            e.target.reset();
+          } catch (e) {}
+        });
+
+      } catch (e) {
+        document.getElementById('detail-content').innerHTML = '<h2 class="text-danger">Failed to load car details.</h2>';
+      }
+    });
+  </script>
+</body>
+</html>

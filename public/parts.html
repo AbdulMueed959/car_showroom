@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Auto Parts - Smart Showroom Hub</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <header class="header">
+    <div class="container header-container">
+      <a href="/" class="logo"><i class="fas fa-car"></i> Smart<span>Showroom</span>Hub</a>
+      <nav class="nav-links" id="nav-links">
+        <a href="/cars.html">Browse Cars</a>
+        <a href="/parts.html" class="active">Parts</a>
+        <a href="/compare.html">Compare</a>
+      </nav>
+      <div class="nav-auth">
+        <a href="https://wa.me/923001234567" target="_blank" rel="noopener noreferrer" class="whatsapp-icon"><i class="fab fa-whatsapp"></i></a>
+        <a href="https://www.instagram.com/smart_showroom_hub?igsh=MWEyMndmeXk3aWoxaw==" target="_blank" rel="noopener noreferrer" class="instagram-icon"><i class="fab fa-instagram"></i></a>
+        <div id="nav-auth" class="nav-auth"></div>
+        <button id="mobile-menu-btn" class="mobile-menu-btn"><i class="fas fa-bars"></i></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container py-16 text-center">
+    <i class="fas fa-cogs fa-4x mb-6 text-primary"></i>
+    <h1 class="mb-4">Auto Parts Marketplace</h1>
+    <p class="text-muted mb-8" style="font-size:1.25rem; max-width: 600px; margin:0 auto 32px;">Find verified OEM and aftermarket parts for your vehicle from top showrooms.</p>
+    
+    <div class="grid grid-cols-4" id="parts-grid">
+      <div class="skeleton-card"></div><div class="skeleton-card"></div>
+      <div class="skeleton-card"></div><div class="skeleton-card"></div>
+    </div>
+  </main>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/auth-nav.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const res = await api.get('/parts?limit=12');
+        const container = document.getElementById('parts-grid');
+        
+        if (res.data.parts.length === 0) {
+          container.innerHTML = '<p style="grid-column:1/-1;">No parts listed yet.</p>';
+          return;
+        }
+
+        container.innerHTML = res.data.parts.map(p => {
+          let imgs = [];
+          try {
+            imgs = p.images ? (typeof p.images === 'string' ? JSON.parse(p.images) : p.images) : [];
+          } catch (e) { imgs = []; }
+          const img = imgs.length > 0 ? imgs[0] : '/assets/placeholder-part.svg';
+          const phone = p.showroom_whatsapp ? p.showroom_whatsapp.replace(/[^0-9]/g, '') : '923001234567';
+          const inquiryText = encodeURIComponent(`Hello, I am interested in part: ${p.name}`);
+
+          return `
+            <div class="card text-left">
+              <div class="card-img-wrap" style="aspect-ratio:1/1;">
+                <img src="${img}" class="card-img" onerror="this.src='/assets/placeholder-part.svg'">
+              </div>
+              <div class="card-body">
+                <div class="badge badge-verified mb-2" style="background:var(--bg-surface); border:1px solid var(--border); color:var(--text-muted);">${p.category || 'Part'}</div>
+                <h3 class="card-title">${p.name}</h3>
+                <div class="card-price">${ui.formatPrice(p.price)}</div>
+                <p class="text-muted" style="font-size:0.875rem;"><i class="fas fa-store"></i> ${p.showroom_name}</p>
+                <div class="card-actions">
+                  <button type="button" class="btn btn-primary btn-sm" onclick="addPartToCart(${p.id}, '${encodeURIComponent(p.name)}', ${p.price}, '${encodeURIComponent(img)}', '${phone}', '${encodeURIComponent(p.showroom_name)}')"><i class="fas fa-shopping-cart"></i> Buy Now</button>
+                  <a href="https://wa.me/${phone}?text=${inquiryText}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm"><i class="fas fa-question-circle"></i> Inquire</a>
+                  <button type="button" class="btn btn-sm btn-outline" onclick="addPartToWishlist(${p.id})"><i class="fas fa-heart"></i> Wishlist</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (e) {
+        document.getElementById('parts-grid').innerHTML = '<p class="text-danger" style="grid-column:1/-1;">Failed to load parts.</p>';
+      }
+    });
+
+    async function addPartToWishlist(partId) {
+      if (!auth.user) return window.location.href = '/login.html';
+      try {
+        const res = await api.post('/wishlist', { item_type: 'part', item_id: partId });
+        ui.showToast(res.data.added ? 'Part added to wishlist' : 'Part removed from wishlist');
+      } catch (e) {}
+    }
+
+    function addPartToCart(id, nameEnc, price, imgEnc, phone, showroomEnc) {
+      const user = auth.user || (localStorage.getItem('user') ? JSON.parse(localStorage.getItem('user')) : null);
+      if (!user) return window.location.href = '/login.html';
+      const name = decodeURIComponent(nameEnc);
+      const img = decodeURIComponent(imgEnc);
+      const showroom = decodeURIComponent(showroomEnc);
+      const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+      const existing = cart.find(i => i.id === id);
+      if (existing) {
+        existing.qty = (existing.qty || 1) + 1;
+      } else {
+        cart.push({ id, name, price: Number(price), img, phone, showroom, qty: 1 });
+      }
+      localStorage.setItem('cart', JSON.stringify(cart));
+      ui.showToast('Added to cart');
+      window.location.href = '/cart.html';
+    }
+  </script>
+</body>
+</html>

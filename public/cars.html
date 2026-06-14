@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Browse Cars - Smart Showroom Hub</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    .cars-layout { display: flex; gap: 32px; padding: 40px 0; }
+    .filters-sidebar { width: 300px; flex-shrink: 0; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; height: fit-content; position: sticky; top: 100px; }
+    .results-area { flex: 1; }
+    .pagination { display: flex; justify-content: center; gap: 8px; margin-top: 40px; }
+    .page-btn { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-card); cursor: pointer; transition: var(--transition); }
+    .page-btn:hover, .page-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .skeleton-card { height: 350px; background: var(--bg-surface); border-radius: var(--radius); animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0% { opacity: 0.6; } 50% { opacity: 1; } 100% { opacity: 0.6; } }
+    @media (max-width: 1024px) {
+      .cars-layout { flex-direction: column; }
+      .filters-sidebar { width: 100%; position: static; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header will be loaded here via JS or kept static. Keeping static for simplicity -->
+  <header class="header">
+    <div class="container header-container">
+      <a href="/" class="logo"><i class="fas fa-car"></i> Smart<span>Showroom</span>Hub</a>
+      <nav class="nav-links" id="nav-links">
+        <a href="/cars.html" class="active">Browse Cars</a>
+        <a href="/parts.html">Parts</a>
+        <a href="/compare.html">Compare</a>
+      </nav>
+      <div class="nav-auth">
+        <a href="https://wa.me/923001234567" target="_blank" rel="noopener noreferrer" class="whatsapp-icon"><i class="fab fa-whatsapp"></i></a>
+        <a href="https://www.instagram.com/smart_showroom_hub?igsh=MWEyMndmeXk3aWoxaw==" target="_blank" rel="noopener noreferrer" class="instagram-icon"><i class="fab fa-instagram"></i></a>
+        <div id="nav-auth" class="nav-auth"></div>
+        <button id="mobile-menu-btn" class="mobile-menu-btn"><i class="fas fa-bars"></i></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container cars-layout">
+    <aside class="filters-sidebar">
+      <h3 class="mb-4 flex justify-between items-center">Filters <button id="reset-filters" class="btn btn-sm btn-outline" style="font-size:0.75rem; padding:4px 8px;">Reset</button></h3>
+      <form id="filters-form">
+        <div class="form-group">
+          <label class="form-label">Search</label>
+          <input type="text" name="search" class="form-control" placeholder="Keywords...">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Brand</label>
+          <select name="brand" class="form-select" id="filter-brand">
+            <option value="">All Brands</option>
+            <!-- Filled by JS -->
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-3 mb-4">
+          <div>
+            <label class="form-label">Min Price</label>
+            <input type="number" name="price_min" class="form-control" placeholder="0">
+          </div>
+          <div>
+            <label class="form-label">Max Price</label>
+            <input type="number" name="price_max" class="form-control" placeholder="Any">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3 mb-4">
+          <div>
+            <label class="form-label">Min Year</label>
+            <input type="number" name="year_min" class="form-control" placeholder="1990">
+          </div>
+          <div>
+            <label class="form-label">Max Year</label>
+            <input type="number" name="year_max" class="form-control" placeholder="2026">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Condition</label>
+          <select name="condition" class="form-select">
+            <option value="">All Conditions</option>
+            <option value="new">New</option>
+            <option value="used">Used</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Transmission</label>
+          <select name="transmission" class="form-select">
+            <option value="">All</option>
+            <option value="automatic">Automatic</option>
+            <option value="manual">Manual</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Apply Filters</button>
+      </form>
+    </aside>
+
+    <div class="results-area">
+      <div class="flex justify-between items-center mb-6">
+        <h2 id="results-count">Loading cars...</h2>
+        <div class="flex items-center gap-3">
+          <span class="text-muted">Sort by:</span>
+          <select id="sort-select" class="form-select" style="width: auto;">
+            <option value="">Featured First</option>
+            <option value="newest">Newest Listed</option>
+            <option value="price_asc">Price: Low to High</option>
+            <option value="price_desc">Price: High to Low</option>
+            <option value="year_desc">Year: New to Old</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="cars-grid" class="grid grid-cols-3">
+        <!-- Skeleton loaders -->
+        <div class="skeleton-card"></div><div class="skeleton-card"></div><div class="skeleton-card"></div>
+      </div>
+
+      <div id="pagination" class="pagination">
+        <!-- Pagination JS -->
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container text-center text-muted">
+      <p>&copy; 2026 Smart Showroom Hub. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/auth-nav.js"></script>
+  <script>
+    let currentPage = 1;
+
+    async function loadBrands() {
+      try {
+        const res = await api.get('/cars/brands');
+        const select = document.getElementById('filter-brand');
+        res.data.forEach(b => {
+          const opt = document.createElement('option');
+          opt.value = b;
+          opt.textContent = b;
+          select.appendChild(opt);
+        });
+      } catch (e) {}
+    }
+
+    async function loadCars(page = 1) {
+      currentPage = page;
+      const form = document.getElementById('filters-form');
+      const formData = new FormData(form);
+      const params = new URLSearchParams();
+      
+      for (const [key, value] of formData.entries()) {
+        if (value) params.append(key, value);
+      }
+      
+      const sort = document.getElementById('sort-select').value;
+      if (sort) params.append('sort', sort);
+      
+      params.append('page', page);
+
+      // Update URL without reload
+      window.history.replaceState({}, '', `${window.location.pathname}?${params.toString()}`);
+
+      document.getElementById('cars-grid').innerHTML = '<div class="skeleton-card"></div><div class="skeleton-card"></div><div class="skeleton-card"></div>';
+
+      try {
+        const res = await api.get(`/cars?${params.toString()}`);
+        renderCars(res.data);
+      } catch (e) {
+        document.getElementById('cars-grid').innerHTML = '<p class="text-danger">Failed to load cars.</p>';
+      }
+    }
+
+    function renderCars(data) {
+      document.getElementById('results-count').textContent = `${data.total} Cars Found`;
+      const container = document.getElementById('cars-grid');
+      
+      if (data.cars.length === 0) {
+        container.innerHTML = `
+          <div style="grid-column: 1/-1; text-align: center; padding: 60px 0;">
+            <i class="fas fa-search mb-4" style="font-size: 3rem; color: var(--border);"></i>
+            <h3>No cars found</h3>
+            <p>Try adjusting your filters to find what you're looking for.</p>
+          </div>
+        `;
+        document.getElementById('pagination').innerHTML = '';
+        return;
+      }
+
+      container.innerHTML = data.cars.map(car => {
+        const whatsappNumber = car.showroom_whatsapp ? car.showroom_whatsapp.replace(/[^0-9]/g, '') : '923001234567';
+        const whatsappText = encodeURIComponent(`Hello, I am interested in the ${car.title}`);
+        return `
+          <div class="card">
+            <div class="card-img-wrap">
+              ${car.is_featured ? '<span class="badge badge-featured">Featured</span>' : ''}
+              <img src="${car.featured_image || '/assets/placeholder-car.svg'}" alt="${car.title}" class="card-img" onerror="this.src='/assets/placeholder-car.svg'">
+            </div>
+            <div class="card-body">
+              <h3 class="card-title">${car.title}</h3>
+              <div class="card-price">${ui.formatPrice(car.price)}</div>
+              <div class="text-muted" style="font-size: 0.875rem;">
+                <i class="fas fa-calendar-alt"></i> ${car.year} &nbsp;&bull;&nbsp;
+                <i class="fas fa-tachometer-alt"></i> ${ui.formatNumber(car.mileage || 0)} km
+              </div>
+              <div class="card-meta">
+                <span style="display:flex; align-items:center; gap:4px; max-width: 150px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                  <i class="fas fa-store"></i> ${car.showroom_name}
+                </span>
+                ${car.showroom_verified ? '<span class="badge badge-verified"><i class="fas fa-check-circle"></i></span>' : ''}
+              </div>
+              <div class="card-actions">
+                <a href="/car-detail.html?uuid=${car.uuid}" class="btn btn-outline btn-sm">Details</a>
+                <a href="https://wa.me/${whatsappNumber}?text=${whatsappText}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Inquire</a>
+                <button type="button" class="btn btn-sm btn-outline" onclick="addCarToWishlist(${car.id})"><i class="fas fa-heart"></i> Wishlist</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      renderPagination(data.totalPages);
+    }
+
+    async function addCarToWishlist(carId) {
+      if (!auth.user) return window.location.href = '/login.html';
+      try {
+        const res = await api.post('/wishlist', { item_type: 'car', item_id: carId });
+        ui.showToast(res.data.added ? 'Added to wishlist' : 'Removed from wishlist');
+      } catch (e) {}
+    }
+
+    function renderPagination(totalPages) {
+      const container = document.getElementById('pagination');
+      if (totalPages <= 1) {
+        container.innerHTML = '';
+        return;
+      }
+
+      let html = '';
+      for (let i = 1; i <= totalPages; i++) {
+        html += `<div class="page-btn ${i === currentPage ? 'active' : ''}" onclick="loadCars(${i})">${i}</div>`;
+      }
+      container.innerHTML = html;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadBrands();
+      
+      // Pre-fill form from URL
+      const params = new URLSearchParams(window.location.search);
+      const form = document.getElementById('filters-form');
+      for (const [key, value] of params.entries()) {
+        const input = form.elements[key];
+        if (input) input.value = value;
+        if (key === 'sort') document.getElementById('sort-select').value = value;
+      }
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        loadCars(1);
+      });
+
+      document.getElementById('sort-select').addEventListener('change', () => loadCars(1));
+      
+      document.getElementById('reset-filters').addEventListener('click', (e) => {
+        e.preventDefault();
+        form.reset();
+        window.history.replaceState({}, '', '/cars.html');
+        loadCars(1);
+      });
+
+      loadCars(currentPage);
+    });
+  </script>
+</body>
+</html>

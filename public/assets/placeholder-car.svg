@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" role="img" aria-labelledby="title desc">
+  <title>Car placeholder image</title>
+  <desc>Placeholder illustration for unavailable car images.</desc>
+  <rect width="640" height="480" rx="32" fill="#1a1a1a" />
+  <rect x="64" y="160" width="512" height="192" rx="24" fill="#272727" />
+  <path d="M96 240h448" stroke="#444" stroke-width="16" stroke-linecap="round" />
+  <circle cx="176" cy="368" r="40" fill="#111" stroke="#555" stroke-width="16" />
+  <circle cx="464" cy="368" r="40" fill="#111" stroke="#555" stroke-width="16" />
+  <rect x="128" y="200" width="384" height="112" rx="18" fill="#0d0d0d" />
+  <path d="M192 200c24-40 80-72 160-72s136 32 160 72" stroke="#888" stroke-width="18" fill="none" stroke-linecap="round" />
+  <path d="M208 160h224" stroke="#888" stroke-width="16" stroke-linecap="round" />
+  <text x="320" y="432" text-anchor="middle" fill="#888" font-family="Inter,system-ui,sans-serif" font-size="36">Image unavailable</text>
+</svg>

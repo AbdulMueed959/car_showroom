@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Cart - Smart Showroom Hub</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <header class="header">
+    <div class="container header-container">
+      <a href="/" class="logo"><i class="fas fa-car"></i> Smart<span>Showroom</span>Hub</a>
+      <nav class="nav-links" id="nav-links">
+        <a href="/cars.html">Browse Cars</a>
+        <a href="/parts.html">Parts</a>
+        <a href="/compare.html">Compare</a>
+      </nav>
+      <div class="nav-auth">
+        <a href="https://wa.me/923001234567" target="_blank" rel="noopener noreferrer" class="whatsapp-icon"><i class="fab fa-whatsapp"></i></a>
+        <a href="https://www.instagram.com/smart_showroom_hub?igsh=MWEyMndmeXk3aWoxaw==" target="_blank" rel="noopener noreferrer" class="instagram-icon"><i class="fab fa-instagram"></i></a>
+        <div id="nav-auth" class="nav-auth"></div>
+        <button id="mobile-menu-btn" class="mobile-menu-btn"><i class="fas fa-bars"></i></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container py-16">
+    <h1 class="mb-6">Your Cart <span id="cart-count" class="text-muted" style="font-size:1rem; font-weight:400;"></span></h1>
+    <div id="cart-container"></div>
+  </main>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/auth-nav.js"></script>
+  <script>
+    function loadCart() {
+      const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+      const container = document.getElementById('cart-container');
+      const countEl = document.getElementById('cart-count');
+
+      if (!cart.length) {
+        countEl.textContent = '';
+        container.innerHTML = `
+          <div class="cart-empty">
+            <i class="fas fa-shopping-cart"></i>
+            <p class="text-muted mb-6">Your cart is empty.</p>
+            <a href="/parts.html" class="btn btn-primary">Browse Parts</a>
+          </div>`;
+        return;
+      }
+
+      const itemCount = cart.reduce((s, it) => s + (it.qty || 1), 0);
+      const total = cart.reduce((s, it) => s + (it.price * (it.qty || 1)), 0);
+      countEl.textContent = `(${itemCount} item${itemCount !== 1 ? 's' : ''})`;
+
+      container.innerHTML = `
+        <div class="cart-layout">
+          <div class="cart-list">
+            ${cart.map(item => `
+              <div class="cart-item" data-id="${item.id}">
+                <div class="cart-thumb" style="background-image:url('${item.img || '/assets/placeholder-part.svg'}')"></div>
+                <div class="cart-body">
+                  <h3>${item.name}</h3>
+                  <div class="text-muted">${item.showroom || ''}</div>
+                  <div class="cart-controls">
+                    <button class="qty-decr" onclick="updateQty(${item.id}, -1)" aria-label="Decrease quantity">&minus;</button>
+                    <input type="number" value="${item.qty}" min="1" onchange="setQty(${item.id}, this.value)">
+                    <button class="qty-incr" onclick="updateQty(${item.id}, 1)" aria-label="Increase quantity">+</button>
+                  </div>
+                </div>
+                <div class="cart-item-right">
+                  <div class="cart-price">${ui.formatPrice(item.price * item.qty)}</div>
+                  <div class="cart-remove"><button onclick="removeItem(${item.id})"><i class="fas fa-trash-alt"></i> Remove</button></div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="cart-summary">
+            <h3>Order Summary</h3>
+            <div class="summary-row"><span>Subtotal (${itemCount} item${itemCount !== 1 ? 's' : ''})</span> <span>${ui.formatPrice(total)}</span></div>
+            <div class="summary-row total"><span>Total</span> <span>${ui.formatPrice(total)}</span></div>
+            <button class="btn btn-primary" onclick="checkout()"><i class="fab fa-whatsapp"></i> Checkout via WhatsApp</button>
+            <a href="/parts.html" class="btn btn-outline">Continue Shopping</a>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateQty(id, delta) {
+      const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+      const it = cart.find(i => i.id === id);
+      if (!it) return;
+      it.qty = Math.max(1, (it.qty || 1) + delta);
+      localStorage.setItem('cart', JSON.stringify(cart));
+      loadCart();
+      ui.showToast('Cart updated');
+    }
+
+    function setQty(id, value) {
+      const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+      const it = cart.find(i => i.id === id);
+      if (!it) return;
+      it.qty = Math.max(1, parseInt(value) || 1);
+      localStorage.setItem('cart', JSON.stringify(cart));
+      loadCart();
+    }
+
+    function removeItem(id) {
+      let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+      cart = cart.filter(i => i.id !== id);
+      localStorage.setItem('cart', JSON.stringify(cart));
+      loadCart();
+      ui.showToast('Removed from cart');
+    }
+
+    function checkout() {
+      const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+      if (!cart.length) return;
+      // Build order summary
+      let lines = cart.map(i => `${i.name} x ${i.qty} = ${ui.formatPrice(i.price * i.qty)}`);
+      const total = cart.reduce((s, it) => s + (it.price * (it.qty || 1)), 0);
+      lines.push('Total: ' + ui.formatPrice(total));
+      const text = encodeURIComponent('Order from Smart Showroom Hub:\n' + lines.join('\n'));
+      // Open WhatsApp to site support by default
+      const phone = '923001234567';
+      window.open(`https://wa.me/${phone}?text=${text}`, '_blank');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadCart();
+    });
+  </script>
+</body>
+</html>

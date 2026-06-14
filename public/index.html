@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Showroom Hub - Find Your Dream Car</title>
+  <meta name="description" content="Browse thousands of verified cars and parts from top showrooms across the country.">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <header class="header">
+    <div class="container header-container">
+      <a href="/" class="logo">
+        <i class="fas fa-car"></i> Smart<span>Showroom</span>Hub
+      </a>
+      
+      <nav class="nav-links" id="nav-links">
+        <a href="/cars.html" class="active">Browse Cars</a>
+        <a href="/parts.html">Parts</a>
+        <a href="/compare.html">Compare</a>
+      </nav>
+
+      <div class="nav-auth">
+        <a href="https://wa.me/923001234567" target="_blank" rel="noopener noreferrer" class="whatsapp-icon" title="Chat on WhatsApp">
+          <i class="fab fa-whatsapp"></i>
+        </a>
+        <a href="https://www.instagram.com/smart_showroom_hub?igsh=MWEyMndmeXk3aWoxaw==" target="_blank" rel="noopener noreferrer" class="instagram-icon" title="Follow us on Instagram">
+          <i class="fab fa-instagram"></i>
+        </a>
+        <div id="nav-auth" class="nav-auth">
+          <!-- Populated by main.js -->
+        </div>
+        <button id="mobile-menu-btn" class="mobile-menu-btn"><i class="fas fa-bars"></i></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>Find Your Dream Car</h1>
+        <p>Explore thousands of verified vehicles from top showrooms across the country.</p>
+        
+        <form id="hero-search-form" class="hero-search" action="/cars.html" method="GET">
+          <div class="form-group">
+            <input type="text" name="search" class="form-control" placeholder="Search by brand, model...">
+          </div>
+          <div class="form-group">
+            <select name="city" class="form-select">
+              <option value="">All Cities</option>
+              <option value="Karachi">Karachi</option>
+              <option value="Lahore">Lahore</option>
+              <option value="Islamabad">Islamabad</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i> Search Cars</button>
+        </form>
+        <div class="hero-cta mt-6">
+          <a href="https://wa.me/923001234567" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm"><i class="fab fa-whatsapp"></i> Chat on WhatsApp</a>
+          <a href="https://www.instagram.com/smart_showroom_hub?igsh=MWEyMndmeXk3aWoxaw==" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm"><i class="fab fa-instagram"></i> Follow on Instagram</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats-bar" style="background: var(--bg-card); padding: 40px 0; border-bottom: 1px solid var(--border);">
+      <div class="container">
+        <div class="grid grid-cols-4 text-center">
+          <div><h2 class="text-primary" id="stat-cars">-</h2><p>Cars Listed</p></div>
+          <div><h2 class="text-primary" id="stat-showrooms">-</h2><p>Verified Showrooms</p></div>
+          <div><h2 class="text-primary" id="stat-parts">-</h2><p>Auto Parts</p></div>
+          <div><h2 class="text-primary">20+</h2><p>Cities Covered</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-16">
+      <div class="container">
+        <div class="flex justify-between items-center mb-8">
+          <h2>Featured Cars</h2>
+          <a href="/cars.html?featured=true" class="btn btn-outline btn-sm">View All <i class="fas fa-arrow-right"></i></a>
+        </div>
+        <div id="featured-cars" class="grid grid-cols-3">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <section class="py-16" style="background: var(--bg-surface);">
+      <div class="container">
+        <h2 class="text-center mb-8">Browse by Brand</h2>
+        <div class="flex justify-center gap-4 flex-wrap" id="brands-container">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <section class="py-16">
+      <div class="container">
+        <h2 class="text-center mb-8">Why Choose Us</h2>
+        <div class="grid grid-cols-4">
+          <div class="card text-center" style="padding: 30px 20px;">
+            <i class="fas fa-check-circle text-primary mb-4" style="font-size: 3rem;"></i>
+            <h3>Verified Showrooms</h3>
+            <p>Every showroom is verified by our team to ensure trust and transparency.</p>
+          </div>
+          <div class="card text-center" style="padding: 30px 20px;">
+            <i class="fas fa-car text-primary mb-4" style="font-size: 3rem;"></i>
+            <h3>1000+ Cars</h3>
+            <p>Wide variety of new and used cars to fit every budget and need.</p>
+          </div>
+          <div class="card text-center" style="padding: 30px 20px;">
+            <i class="fas fa-balance-scale text-primary mb-4" style="font-size: 3rem;"></i>
+            <h3>Easy Comparison</h3>
+            <p>Compare cars side-by-side to make the best decision.</p>
+          </div>
+          <div class="card text-center" style="padding: 30px 20px;">
+            <i class="fab fa-whatsapp text-primary mb-4" style="font-size: 3rem;"></i>
+            <h3>Direct Connect</h3>
+            <p>Chat directly with sellers via WhatsApp instantly.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="/" class="logo mb-4">
+            <i class="fas fa-car"></i> Smart<span>Showroom</span>Hub
+          </a>
+          <p>The premium destination to find, compare, and buy your next dream car from verified showrooms across the country.</p>
+          <div class="flex gap-4 mt-4">
+            <a href="https://www.instagram.com/smart_showroom_hub?igsh=MWEyMndmeXk3aWoxaw==" target="_blank" rel="noopener noreferrer" class="instagram-icon"><i class="fab fa-instagram"></i></a>
+            <a href="https://wa.me/923001234567" target="_blank" rel="noopener noreferrer" class="whatsapp-icon"><i class="fab fa-whatsapp"></i></a>
+          </div>
+        </div>
+        <div>
+          <h4>Quick Links</h4>
+          <ul class="footer-links">
+            <li><a href="/cars.html">Browse Cars</a></li>
+            <li><a href="/parts.html">Auto Parts</a></li>
+            <li><a href="/compare.html">Compare Cars</a></li>
+            <li><a href="/register.html">Become a Seller</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Contact Support</h4>
+          <ul class="footer-links">
+            <li><i class="fas fa-envelope text-primary"></i> support@showroomhub.com</li>
+            <li><i class="fas fa-phone text-primary"></i> +92 300 1234567</li>
+            <li><i class="fas fa-map-marker-alt text-primary"></i> Karachi, Pakistan</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 Smart Showroom Hub. All rights reserved.</p>
+        <p>Built for production.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/auth-nav.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      // Fetch stats (public endpoints only)
+      try {
+        const carsRes = await api.get('/cars?limit=1', { silent: true });
+        document.getElementById('stat-cars').textContent = carsRes.data.total;
+
+        const partsRes = await api.get('/parts?limit=1', { silent: true });
+        document.getElementById('stat-parts').textContent = partsRes.data.total;
+
+        document.getElementById('stat-showrooms').textContent = '50+';
+      } catch (e) {}
+
+      // Fetch featured cars
+      try {
+        const res = await api.get('/cars?featured=true&limit=6');
+        const container = document.getElementById('featured-cars');
+        
+        if (res.data.cars.length === 0) {
+          container.innerHTML = '<p class="text-muted">No featured cars at the moment.</p>';
+        } else {
+          container.innerHTML = res.data.cars.map(car => `
+            <a href="/car-detail.html?uuid=${car.uuid}" class="card">
+              <div class="card-img-wrap">
+                ${car.is_featured ? '<span class="badge badge-featured">Featured</span>' : ''}
+                <img src="${car.featured_image || '/assets/placeholder-car.svg'}" alt="${car.title}" class="card-img" onerror="this.src='/assets/placeholder-car.svg'">
+              </div>
+              <div class="card-body">
+                <h3 class="card-title">${car.title}</h3>
+                <div class="card-price">${ui.formatPrice(car.price)}</div>
+                <div class="text-muted" style="font-size: 0.875rem;">
+                  <i class="fas fa-calendar-alt"></i> ${car.year} &nbsp;&bull;&nbsp;
+                  <i class="fas fa-tachometer-alt"></i> ${ui.formatNumber(car.mileage || 0)} km &nbsp;&bull;&nbsp;
+                  <i class="fas fa-map-marker-alt"></i> ${car.registration_city || 'N/A'}
+                </div>
+                <div class="card-meta">
+                  <span style="display:flex; align-items:center; gap:4px;">
+                    <i class="fas fa-store"></i> ${car.showroom_name}
+                  </span>
+                  ${car.showroom_verified ? '<span class="badge badge-verified"><i class="fas fa-check-circle"></i> Verified</span>' : ''}
+                </div>
+              </div>
+            </a>
+          `).join('');
+        }
+      } catch (e) {
+        console.error(e);
+      }
+
+      // Fetch brands
+      try {
+        const res = await api.get('/cars/brands', { silent: true });
+        const container = document.getElementById('brands-container');
+        const defaultBrands = ['Toyota', 'Honda', 'Suzuki', 'Kia', 'Hyundai', 'Mercedes', 'BMW', 'Audi', 'MG'];
+        const brands = res.data.length > 0 ? res.data : defaultBrands;
+        
+        container.innerHTML = brands.map(brand => `
+          <a href="/cars.html?brand=${encodeURIComponent(brand)}" class="btn btn-outline" style="min-width: 120px; border-radius: var(--radius-lg);">
+            ${brand}
+          </a>
+        `).join('');
+      } catch (e) {}
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <rect width="200" height="200" fill="#1a1a2e"/>
+  <circle cx="100" cy="100" r="60" fill="#444"/>
+  <circle cx="100" cy="100" r="50" fill="#333"/>
+  <circle cx="100" cy="100" r="40" fill="#FFD700" opacity="0.8"/>
+  <circle cx="85" cy="85" r="15" fill="#FFF" opacity="0.6"/>
+  <text x="100" y="170" font-family="Arial" font-size="14" fill="#FFD700" text-anchor="middle" font-weight="bold">HEADLIGHT</text>
+</svg>
